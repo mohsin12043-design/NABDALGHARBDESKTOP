@@ -30,7 +30,7 @@
   var stable=root.NagStableLedger;if(stable){var identity=stable.entryId;stable.entryId=function(e,i){
    if(e&&e.receipt_uid)return 'receipt_uid|'+text(e.receipt_uid);
    if(e&&text(e.receiptNo||e.receipt_no)&&software(e)){
-    var records=read().filter(function(r){return no(r)===text(e.receiptNo||e.receipt_no)&&text(r.date)===text(e.date)&&(!e.customer_name||norm(e.customer_name)===norm(name(r)));});
+    var records=read().filter(function(r){return no(r)===text(e.receiptNo||e.receipt_no)&&text(r.date)===text(e.date)&&amount(r)===cents(e.recv)&&(!e.customer_name||norm(e.customer_name)===norm(name(r)));});
     if(records.length===1)return records[0].receipt_uid?'receipt_uid|'+text(records[0].receipt_uid):'receipt_saved|'+token(records[0]);
    }
    return identity(e,i);
