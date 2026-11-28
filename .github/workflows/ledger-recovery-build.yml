@@ -18,13 +18,13 @@ jobs:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
       - name: Validate invoice posting
-        working-directory: prepared/desktop_v230_copy_return
+        working-directory: prepared/desktop_v230_ledger_identity_fix
         run: |
           node "$env:GITHUB_WORKSPACE/build-input/final-ledger-edit-stamp-v264.cjs"
           node .github/scripts/test-single-post.cjs
           node .github/scripts/test-ledger-identity.cjs
       - name: Build Windows installers
-        working-directory: prepared/desktop_v230_copy_return
+        working-directory: prepared/desktop_v230_ledger_identity_fix
         run: |
           npm install
           npm run tauri -- build
@@ -35,7 +35,7 @@ jobs:
         with:
           name: NabdAlGharb-Desktop-v2.3.0-Windows
           path: |
-            prepared/desktop_v230_copy_return/src-tauri/target/release/bundle/msi/*.msi
-            prepared/desktop_v230_copy_return/src-tauri/target/release/bundle/nsis/*.exe
+            prepared/desktop_v230_ledger_identity_fix/src-tauri/target/release/bundle/msi/*.msi
+            prepared/desktop_v230_ledger_identity_fix/src-tauri/target/release/bundle/nsis/*.exe
           if-no-files-found: error
 
