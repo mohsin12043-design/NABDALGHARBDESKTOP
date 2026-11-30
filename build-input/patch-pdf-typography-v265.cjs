@@ -15,16 +15,21 @@ const css=`
 #sheet table.lines th .ar{font-size:10.5px;font-weight:700}
 #sheet .desc-ar{font-size:12.5px!important;font-weight:700;line-height:1.4}
 #sheet .tot table,#sheet .foot-sum table{font-size:13px!important;font-weight:700}
+#sheet .tot{flex:0 0 380px}
+#sheet .foot-sum table{width:360px}
+#sheet .tot td.r,#sheet .foot-sum td.r{white-space:nowrap}
 #sheet .tot .ar{font-size:12px!important;font-weight:700}
 #sheet .tot tr.grand td,#sheet .foot-sum tr.grand td{font-size:15px!important;font-weight:800}
 #sheet .words,#sheet .sigs{font-size:11px!important;font-weight:700}
 /* END_APPROVED_PDF_TYPOGRAPHY_V265 */
 `;
 let after=before;
+const stripTypography=s=>s.replace(/\n\/\* APPROVED_PDF_TYPOGRAPHY_V265[\s\S]*?\/\* END_APPROVED_PDF_TYPOGRAPHY_V265 \*\/\n/g,'');
 for(const key of ['INV','LEDGER']){
  const re=new RegExp('\\b'+key+'=b64utf8\\("([^\"]+)"\\)'),m=after.match(re);assert(m,key+' missing');
  let d=Buffer.from(m[1],'base64').toString('utf8');
- if(!d.includes('APPROVED_PDF_TYPOGRAPHY_V265')){
+ d=stripTypography(d);
+ {
   assert(d.includes('</style>'));d=d.replace('</style>',css+'</style>');
   after=after.replace(re,key+'=b64utf8("'+Buffer.from(d).toString('base64')+'")');
  }
@@ -37,7 +42,7 @@ for(const m of before.matchAll(/\b([A-Z][A-Z0-9_]*)=b64utf8\("([^\"]+)"\)/g)){
  if(m[2]!==n[1]){
   changes.push(m[1]);const a=Buffer.from(m[2],'base64').toString(),b=Buffer.from(n[1],'base64').toString();
   assert.deepStrictEqual(scripts(a),scripts(b),'Business scripts changed');
-  assert.equal(b.replace(css,''),a,'Change beyond approved CSS');
+  assert.equal(stripTypography(b),stripTypography(a),'Change beyond approved CSS');
  }
 }
 assert(changes.length===0||JSON.stringify(changes.slice().sort())==='["INV","LEDGER"]');
